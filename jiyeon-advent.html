@@ -364,7 +364,18 @@ function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; 
   box.innerHTML = html;
   /* parallax: the star layer is taller than the screen and drifts up at a fraction of the scroll */
   var F = reduce ? 0 : .3, ticking = false;
-  function size(){ var extra = Math.max(0, document.documentElement.scrollHeight - innerHeight) * F; box.style.height = (innerHeight + extra) + "px"; move(); }
+  function size(){ var extra = Math.max(0, document.documentElement.scrollHeight - innerHeight) * F; box.style.height = (innerHeight + extra) + "px"; move(); clearTitle(); }
+  /* keep the title clear: hide any star sitting over (or above) the title text, which scrolls up past them */
+  function clearTitle(){
+    var bx = box.getBoundingClientRect(), pad = 14, left = Infinity, right = -Infinity, bottom = -Infinity;
+    Array.prototype.forEach.call(document.querySelector(".head").children, function(c){ var t = c.getBoundingClientRect(); if (!t.width) return; left = Math.min(left, t.left); right = Math.max(right, t.right); bottom = Math.max(bottom, t.bottom); });
+    left -= pad; right += pad; bottom += scrollY + pad;
+    Array.prototype.forEach.call(box.children, function(sp){
+      sp.style.visibility = "";
+      var r = sp.getBoundingClientRect(), cx = r.left + r.width / 2, ly = r.top - bx.top + r.height;
+      if (cx > left && cx < right && ly < bottom) sp.style.visibility = "hidden";
+    });
+  }
   function move(){ box.style.transform = "translate3d(0," + (-scrollY * F).toFixed(1) + "px,0)"; ticking = false; }
   addEventListener("scroll", function(){ if (!ticking) { ticking = true; requestAnimationFrame(move); } }, {passive:true});
   addEventListener("resize", size); addEventListener("load", size);
