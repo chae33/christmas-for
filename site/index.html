@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Christmas for Jiyeon</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Grandiflora+One&family=Special+Elite&display=swap"><style id="main-style">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Christmas for Jiyeon</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Grandiflora+One&family=Special+Elite&display=swap"><style id="main-style">
 /* Layout: deep red velvet ground; a classic glowing title; a yellow townhouse advent calendar on a starry night (24 frosted windows strung with fairy lights, door = day 1); each window opens into an airmail Christmas postcard. Film grain over everything. Single deliberate look. */
 :root{
   --velvet:#6e0f17; --velvet-2:#3d070c; --velvet-3:#b3262f; --glow:#fbf1e6;
@@ -23,6 +24,11 @@ body{
   padding-block:0 3rem;
 }
 button{font:inherit;color:inherit}
+.bgstars{position:fixed;top:0;left:0;right:0;height:100vh;z-index:0;pointer-events:none;overflow:hidden;will-change:transform}
+.bgstars span{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%) rotate(var(--r))}
+.bgstars svg{display:block;width:100%;height:100%;overflow:visible}
+.bgstars .tw2{animation:twinkle2 3.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes twinkle2{0%,100%{opacity:1}50%{opacity:.35}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .grain,.tint{position:fixed;inset:-50%;pointer-events:none;z-index:80}
 .grain{opacity:.32;mix-blend-mode:overlay;animation:grain 1.2s steps(5) infinite;
@@ -223,10 +229,11 @@ button.win{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:va
 
 @media (prefers-reduced-motion:reduce){
   .sh,.editor{transition-duration:.01s}
-  .tw,.grain,.win.today .wframe{animation:none!important}
+  .tw,.tw2,.grain,.win.today .wframe{animation:none!important}
   .overlay.show .pc,.overlay.show .pmark,.overlay.show .stamp,.hearts i,.overlay.show .msg,.overlay.show .lnk{animation-duration:.01s;animation-delay:0s}
 }
 </style><div id="shell">
+<div class="bgstars" id="bgstars" aria-hidden="true"></div>
 <div class="wrap">
   <header class="head">
     <div class="badge">훈남이를 위한,</div>
@@ -341,6 +348,30 @@ var toastTimer;
 function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400); }
 function ordinal(n){ var s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- little hand-drawn stars on the red ground ---------- */
+(function(){
+  var R = rng(2412), box = $("bgstars"), html = "";
+  var fills = ["#a9d4f2", "#f6e27a", "#f4a9c8", "#f2a15c", "#bfe6a8", "#fff6e0", "#c8b8f0"];
+  var ink = ' stroke="#3a2420" stroke-width="5" stroke-linejoin="round"';
+  for (var i = 0; i < 80; i++) {
+    var x = (R() * 100).toFixed(1), y = (R() * 100).toFixed(1), k = R(), sz, svg, cls = "";
+    if (k < .45) { sz = 15 + R() * 11; svg = '<svg viewBox="0 0 100 100"><polygon points="50,6 62,37 95,38 69,58 78,92 50,73 22,92 31,58 5,38 38,37" fill="' + fills[Math.floor(R() * fills.length)] + '"' + ink + '/></svg>'; }
+    else if (k < .72) { sz = 12 + R() * 16; cls = "tw2"; svg = '<svg viewBox="0 0 100 100"><path d="M50 2 L56 44 L98 50 L56 56 L50 98 L44 56 L2 50 L44 44 Z" fill="#fff7e8" style="filter:drop-shadow(0 0 3px rgba(255,240,210,.8))"/>' + (R() < .5 ? '<path d="M50 22 L50 78 M22 50 L78 50" stroke="#fff7e8" stroke-width="3"/>' : '') + '</svg>'; }
+    else if (k < .86) { sz = 10 + R() * 6; cls = "tw2"; svg = '<svg viewBox="0 0 100 100" fill="#fff7e8">' + (function(){ var g = ""; for (var j = 0; j < 8; j++) { var a = j * Math.PI / 4; g += '<circle cx="' + (50 + Math.cos(a) * 34).toFixed(1) + '" cy="' + (50 + Math.sin(a) * 34).toFixed(1) + '" r="7"/>'; } return g; })() + '</svg>'; }
+    else { sz = 4 + R() * 3; svg = '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#fff7e8"/></svg>'; }
+    html += '<span class="' + cls + '" style="left:' + x + '%;top:' + y + '%;--s:' + sz.toFixed(0) + 'px;--r:' + ((R() - .5) * 40).toFixed(0) + 'deg;--d:' + (R() * 3.4).toFixed(2) + 's">' + svg + '</span>';
+  }
+  box.innerHTML = html;
+  /* parallax: the star layer is taller than the screen and drifts up at a fraction of the scroll */
+  var F = reduce ? 0 : .3, ticking = false;
+  function size(){ var extra = Math.max(0, document.documentElement.scrollHeight - innerHeight) * F; box.style.height = (innerHeight + extra) + "px"; move(); }
+  function move(){ box.style.transform = "translate3d(0," + (-scrollY * F).toFixed(1) + "px,0)"; ticking = false; }
+  addEventListener("scroll", function(){ if (!ticking) { ticking = true; requestAnimationFrame(move); } }, {passive:true});
+  addEventListener("resize", size); addEventListener("load", size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+  setTimeout(size, 0);
+})();
 
 /* ---------- header ---------- */
 function renderHeader(){
@@ -716,4 +747,6 @@ if (window.claude && typeof window.claude.use === "function") {
   }).catch(function(){});
 }
 })();
-</script></body></html>
+</script>
+
+</body></html>
